@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Bliss</title>
+<style>
+body {
+  margin: 0;
+  background: #10152e;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+h1 { color: #70eaff; }
+canvas {
+  width: 95%;
+  max-width: 420px;
+  background: #202b50;
+  border-radius: 18px;
+  touch-action: none;
+}
+button {
+  padding: 12px 25px;
+  border: 0;
+  border-radius: 25px;
+  background: #70eaff;
+  font-size: 17px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1> Bubble Bliss</h1>
+<p>Score: <span id="score">0</span></p>
+<canvas id="game" width="400" height="600"></canvas>
+<p>Tap the screen to shoot bubbles!</p>
+<button onclick="location.reload()">Restart</button>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+const colors = ["#ff5577","#ffd447","#55ddff","#a77aff"];
+let bubbles = [];
+let score = 0;
+let current = colors[0];
+
+for(let r=0;r<5;r++){
+ for(let col=0;col<8;col++){
+  bubbles.push({
+   x:25+col*50+(r%2)*25,
+   y:30+r*45,
+   color:colors[Math.floor(Math.random()*4)]
+  });
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,400,600);
+ bubbles.forEach(b=>{
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,19,0,Math.PI*2);
+  ctx.fillStyle=b.color;
+  ctx.fill();
+  ctx.strokeStyle="white";
+  ctx.stroke();
+ });
+ ctx.beginPath();
+ ctx.arc(200,550,20,0,Math.PI*2);
+ ctx.fillStyle=current;
+ ctx.fill();
+ requestAnimationFrame(draw);
+}
+draw();
+
+c.addEventListener("pointerdown",e=>{
+ const rect=c.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*400/rect.width;
+ const y=(e.clientY-rect.top)*600/rect.height;
+ let target=null;
+ let distance=Infinity;
+ bubbles.forEach(b=>{
+  let d=Math.hypot(b.x-x,b.y-y);
+  if(d<distance){distance=d;target=b;}
+ });
+ if(target && distance<100){
+  bubbles=bubbles.filter(b=>b!==target);
+  score+=10;
+  document.getElementById("score").textContent=score;
+  current=colors[Math.floor(Math.random()*4)];
+ }
+});
+</script>
+</body>
+</html>
